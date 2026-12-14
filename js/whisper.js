@@ -2,6 +2,7 @@
 
 class WhisperTranscriber {
   constructor() {
+    this.model = 'gpt-transcribe'; // whisper-1 is deprecated (shutdown 2027-02-26)
     this.apiUrl = 'https://api.openai.com/v1/audio/transcriptions';
     this.maxFileSize = 25 * 1024 * 1024; // 25MB limit for Whisper API
     this.maxChunkDuration = 600; // 10 minutes per chunk (safe limit for ~20MB WAV)
@@ -101,13 +102,14 @@ class WhisperTranscriber {
 
   // Send file to Whisper API
   async sendToWhisper(file, apiKey, onProgress, progressStart, progressEnd) {
-    if (onProgress) onProgress(progressStart + (progressEnd - progressStart) * 0.2, 'Whisper APIに送信中...');
+    if (onProgress) onProgress(progressStart + (progressEnd - progressStart) * 0.2, 'OpenAIの文字起こしAPIに送信中...');
 
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('model', 'whisper-1');
-    formData.append('language', 'ja');
-    formData.append('response_format', 'text');
+    formData.append('model', this.model);
+    // gpt-transcribe uses `languages` (array) instead of `language`; never send both
+    formData.append('languages[]', 'ja');
+    // response_format omitted: default is JSON ({ text, languages })
 
     try {
       const response = await fetch(this.apiUrl, {
@@ -120,12 +122,22 @@ class WhisperTranscriber {
 
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
-        throw new Error(error.error?.message || `APIエラー: ${response.status}`);
+        throw new Error(error?.error?.message || `APIエラー: ${response.status}`);
       }
 
       if (onProgress) onProgress(progressEnd, '完了');
 
-      return await response.text();
+      const raw = await response.text();
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (e) {
+        throw new Error('文字起こし結果の形式が不正です');
+      }
+      if (!data || typeof data.text !== 'string') {
+        throw new Error('文字起こし結果の形式が不正です');
+      }
+      return data.text;
     } catch (error) {
       console.error('Whisper API error:', error);
       throw error;

@@ -11,12 +11,12 @@ class AIProviders {
       claude: {
         name: 'Claude',
         url: 'https://api.anthropic.com/v1/messages',
-        model: 'claude-3-5-sonnet-20241022'
+        model: 'claude-opus-5-5'
       },
       gemini: {
         name: 'Gemini',
-        urlTemplate: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
-        model: 'gemini-1.5-flash'
+        urlTemplate: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+        model: 'gemini-3.8-flash'
       }
     };
   }
@@ -102,7 +102,8 @@ class AIProviders {
         },
         body: JSON.stringify({
           model: config.model,
-          max_tokens: 4096,
+          max_tokens: 16000,
+          output_config: { effort: 'low' },
           messages: [
             {
               role: 'user',
@@ -121,7 +122,20 @@ class AIProviders {
       if (onProgress) onProgress(90, '完了...');
 
       const data = await response.json();
-      return data.content[0].text;
+      if (data.stop_reason === 'refusal') {
+        throw new Error('Claudeがこのリクエストへの回答を拒否しました。内容を変えて再度お試しください');
+      }
+      const text = (data.content || [])
+        .filter(block => block && block.type === 'text' && typeof block.text === 'string')
+        .map(block => block.text)
+        .join('');
+      if (!text) {
+        if (data.stop_reason === 'max_tokens') {
+          throw new Error('Claudeの回答が最大トークン数に達し、本文が生成されませんでした。文字起こしを短くして再度お試しください');
+        }
+        throw new Error('Claudeの応答に本文が含まれていませんでした');
+      }
+      return text;
     } catch (error) {
       console.error('Claude error:', error);
       throw error;
@@ -131,13 +145,14 @@ class AIProviders {
   // Google Gemini
   async generateWithGemini(apiKey, prompt, onProgress) {
     const config = this.providers.gemini;
-    const url = `${config.urlTemplate}?key=${apiKey}`;
+    const url = config.urlTemplate;
 
     try {
       const response = await fetch(url, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
         },
         body: JSON.stringify({
           contents: [
@@ -150,8 +165,7 @@ class AIProviders {
             }
           ],
           generationConfig: {
-            maxOutputTokens: 4096,
-            temperature: 0.7
+            maxOutputTokens: 16000
           }
         })
       });
@@ -164,7 +178,19 @@ class AIProviders {
       if (onProgress) onProgress(90, '完了...');
 
       const data = await response.json();
-      return data.candidates[0].content.parts[0].text;
+      const candidate = data.candidates && data.candidates[0];
+      const parts = (candidate && candidate.content && candidate.content.parts) || [];
+      const text = parts
+        .filter(part => part && typeof part.text === 'string' && part.thought !== true)
+        .map(part => part.text)
+        .join('');
+      if (!text) {
+        if (candidate && candidate.finishReason === 'MAX_TOKENS') {
+          throw new Error('Geminiの回答が最大トークン数に達し、本文が生成されませんでした。文字起こしを短くして再度お試しください');
+        }
+        throw new Error('Geminiの応答に本文が含まれていませんでした');
+      }
+      return text;
     } catch (error) {
       console.error('Gemini error:', error);
       throw error;

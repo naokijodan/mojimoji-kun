@@ -27,7 +27,7 @@ YouTube動画やVimeo動画の内容を文字起こしし、AIを使って高品
 
 【対応AI】
 🤖 OpenAI (GPT-6 Luna)
-🤖 Claude (Claude 3 Opus, Sonnet, Haiku)
+🤖 Claude (Claude Opus 5.5)
 🤖 Gemini (Gemini Pro, Flash)
 
 【記事生成タイプ】
@@ -105,7 +105,7 @@ Transcribe YouTube and Vimeo videos, then automatically generate high-quality ar
 
 【Supported AI Models】
 🤖 OpenAI (GPT-6 Luna)
-🤖 Claude (Claude 3 Opus, Sonnet, Haiku)
+🤖 Claude (Claude Opus 5.5)
 🤖 Gemini (Gemini Pro, Flash)
 
 【Article Generation Types】

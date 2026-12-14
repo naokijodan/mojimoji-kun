@@ -13,7 +13,7 @@ YouTube、Vimeo、ローカル動画を文字起こしして、AIで記事を自
 
 ### 対応AI
 - **OpenAI** (GPT-6 Luna等)
-- **Claude** (Claude 3 Opus, Sonnet, Haiku)
+- **Claude** (Claude Opus 5.5)
 - **Gemini** (Gemini Pro, Flash)
 
 ### 記事生成タイプ
