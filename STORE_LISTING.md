@@ -26,7 +26,7 @@ YouTube動画やVimeo動画の内容を文字起こしし、AIを使って高品
 ✅ テキスト入力 - 既存の文字起こしから記事生成
 
 【対応AI】
-🤖 OpenAI (GPT-4, GPT-4o-mini)
+🤖 OpenAI (GPT-6 Luna)
 🤖 Claude (Claude 3 Opus, Sonnet, Haiku)
 🤖 Gemini (Gemini Pro, Flash)
 
@@ -104,7 +104,7 @@ Transcribe YouTube and Vimeo videos, then automatically generate high-quality ar
 ✅ Text Input - Generate articles from existing transcripts
 
 【Supported AI Models】
-🤖 OpenAI (GPT-4, GPT-4o-mini)
+🤖 OpenAI (GPT-6 Luna)
 🤖 Claude (Claude 3 Opus, Sonnet, Haiku)
 🤖 Gemini (Gemini Pro, Flash)
 

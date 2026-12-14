@@ -12,7 +12,7 @@ YouTube、Vimeo、ローカル動画を文字起こしして、AIで記事を自
 - **テキスト入力** - 既存の文字起こしテキストから記事生成
 
 ### 対応AI
-- **OpenAI** (GPT-4, GPT-4o-mini等)
+- **OpenAI** (GPT-6 Luna等)
 - **Claude** (Claude 3 Opus, Sonnet, Haiku)
 - **Gemini** (Gemini Pro, Flash)
 

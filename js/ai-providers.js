@@ -6,7 +6,7 @@ class AIProviders {
       openai: {
         name: 'OpenAI',
         url: 'https://api.openai.com/v1/chat/completions',
-        model: 'gpt-4o-mini'
+        model: 'gpt-6-luna'
       },
       claude: {
         name: 'Claude',
@@ -66,7 +66,8 @@ class AIProviders {
               content: prompt
             }
           ],
-          max_tokens: 4096,
+          max_completion_tokens: 4096,
+          reasoning_effort: 'none',
           temperature: 0.7
         })
       });
